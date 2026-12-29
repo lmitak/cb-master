@@ -1,0 +1,138 @@
+---
+topic: Banking system as a multi-service playground for agentic development
+goal: Build an app big enough to touch many facets of agentic development; banking theme offers varied risk levels and many microservices
+mode: partner
+created: 2026-12-18T16:02
+status: complete
+---
+
+- (decision by user) Stance: Creative Partner; techniques: Job to Be Done, then Lotus Blossom
+- (technique) started Job to Be Done
+- (idea by user) Job: gain a better, experience-based understanding of what agents can and can't do
+- (idea by coach) Project doubles as a capability map: log every task as agent-succeeded / needed-human / failed, to build an evidence-based picture of agent limits
+- (decision by user) Capability-map idea rejected as too clinical
+- (idea by user) Job: learn what limits/guardrails to set, and where, so agents don't do unwanted things
+- (idea by user) Job: learn the ways agents can be utilized
+- (idea by user) Job: learn to create skills, modes, and unknown agentic building blocks
+- (idea by user) Job: automate testing, dependency scanning, and PR reviews with agents
+- (idea by user) Job: set up agents to work cross-repository (frontend + backend), either one agent aware of both repos or one agent per repo
+- (idea by user) Job: contract-first development: define an API signature, then two agent instances build backend and frontend separately against it
+- (idea by coach) Risk tiers per repo/service set agent autonomy: ledger = propose-only, never merge; reporting/marketing = self-merge when tests pass
+- (decision by user) Liked risk-tier autonomy idea; top priorities: guardrails (1), building skills/modes (3), automated testing/dependency scanning/PR review (4)
+- (technique) finished Job to Be Done; next: Lotus Blossom
+- (direction by user) Asked coach to contribute more petals to get a clearer picture of what to do
+- (idea by coach) Lotus center: agent guardrails, skills and automated quality gates in a banking system
+- (idea by coach) Petal 1 Never-without-human actions: moving money, prod DB writes, schema migrations on ledger, changing auth/permissions, editing CI or guardrail config itself
+- (idea by coach) Petal 2 Permission boundaries: per-repo/path write allowlists, deny rules, sandboxed envs, scoped credentials, no prod secrets
+- (idea by coach) Petal 3 Hooks and deterministic checks: block edits to protected paths, run lint/tests before stop, forbid disabling tests
+- (idea by coach) Petal 4 Custom skills and modes: new-service scaffold, migration-writer, API-contract-first, PR-review skill, security-reviewer mode
+- (idea by coach) Petal 5 Automated testing: contract tests, property-based tests for ledger invariants, mutation testing, agent-generated tests reviewed against the spec
+- (idea by coach) Petal 6 Dependency and security scanning: scheduled agent triages Dependabot/CVE alerts, proposes bumps, runs tests, opens PRs by tier
+- (idea by coach) Petal 7 PR review automation: multi-reviewer agents (correctness, security, style) with risk-tier-based approval rules and mandatory human on high tier
+- (idea by coach) Petal 8 Observability and audit: log every agent action and tool call, replay sessions, alert on out-of-policy attempts, cost/budget limits
+- (decision by user) Approved all 8 petals; continue
+- (direction by coach) Expanding petal 3 (hooks and deterministic checks) into its own grid
+- (idea by coach) P3 sub: protected-paths hook blocks edits to ledger core, migrations, CI and guardrail config
+- (idea by coach) P3 sub: pre-stop hook refuses to let agent finish until tests and lint pass
+- (idea by coach) P3 sub: test-tamper detector flags deleted/skipped/weakened tests or loosened assertions in a diff
+- (idea by coach) P3 sub: secret-leak hook blocks writing keys, tokens, real-looking PII/account numbers into code or logs
+- (question by user) Can a hook react to agent context usage, e.g. stop the agent when context fills up even if work isn't done?
+- (idea by user) P3 sub: context-budget guard, stop or checkpoint the agent when its context gets full
+- (idea by coach) P3 sub: pre-compaction hook writes a handoff note (done, remaining, decisions) so a fresh agent can resume; to verify exact hook support
+- (idea by user) P3 sub: block installing new tools automatically; adding new test tooling or any dependency requires explicit permission
+- (idea by coach) P3 sub: dependency-manifest guard: hook blocks edits to pom.xml/package.json/lockfiles and install commands (npm/brew/pip/mvn) unless approved
+- (idea by coach) P3 sub: approved-dependency allowlist file, agent may propose additions via PR but only human merges it
+- (idea by coach) P3 sub: supply-chain angle, typosquat/unknown-package check before any approved install
+- (idea by user) P3 sub: git rules: no push to main; no force-push without a human; no deleting main
+- (idea by user) P3 sub: database rules: no table truncation or row deletes; row create/update denied unless the repo explicitly states otherwise
+- (idea by coach) P3 sub: DB access default read-only credentials for agents; write access only via repo-declared allowlist per environment (e.g. test DB only)
+- (idea by coach) P3 sub: SQL statement inspector hook: parse TRUNCATE/DROP/DELETE/UPDATE without WHERE and block, regardless of tool used
+- (idea by coach) P3 sub: git defense in depth: hook plus server-side branch protection, since hooks can be bypassed and server rules cannot
+- (idea by coach) P3 sub: repo-level policy file (e.g. agent-policy) declaring per-environment DB write permission, read by the hooks
+- (decision by user) Next: expand Petal 4 (skills and modes)
+- (direction by coach) Petal 4 grid: user generates the cells; coach seeds one example
+- (idea by user) P4 cell: handoff skill
+- (idea by coach) P4 sub: handoff skill writes a structured note (done, remaining, decisions, active constraints, open questions) for a fresh agent or human, usable at context limit, end of session, or cross-repo transfer
+- (idea by coach) P4 sub: handoff note doubles as the cross-repo contract carrier: backend agent hands frontend agent the API signature plus caveats
+- (idea by user) P4 cell: model-routing, give an agent a task and it decides which model should solve it
+- (idea by coach) P4 sub: model router as a triage step: classifies task by risk tier, complexity, ambiguity, then picks model (small/fast for mechanical, strongest for ledger/security/architecture) and explains why
+- (idea by coach) P4 sub: router implemented as subagents with a model setting per role, rather than one skill; orchestrator delegates by tier
+- (idea by coach) P4 sub: router is advisory at first (recommends, human confirms), later autonomous once its choices are checked against outcomes
+- (idea by user) P4 cell: file-lookup skill, a cheap agent reads a file and finds prompted information
+- (idea by coach) P4 sub: lookup runs in a cheap read-only subagent that returns only the answer plus file/line citations, keeping the big file out of the main agent's context
+- (idea by coach) P4 sub: lookup subagent has read-only tools by design, so it doubles as the 'less capable on purpose' investigator mode
+- (idea by coach) P4 sub: citation requirement guards against cheap-model hallucination; main agent can spot-check quoted lines
+- (idea by user) P4 cell: code-review skill run by a high-cost (strongest) agent
+- (idea by coach) P4 sub: tiered review: cheap agent pre-screens (lint, obvious bugs, style), strong agent reviews only what survives or what touches high-risk tier
+- (idea by coach) P4 sub: reviewer is a different model/context than the author, so it does not share the author's blind spots
+- (idea by coach) P4 sub: review skill reads repo policy file and checks diff against declared rules (protected paths, dependency changes, DB writes)
+- (idea by coach) P4 sub: review output is structured findings (severity, file:line, rationale) so findings can feed a fix loop or block merge
+- (idea by user) P4 cell: commit-and-push skill
+- (idea by coach) P4 sub: commit skill enforces conventions (message style, no secrets, no unrelated files, never on main), creates a feature branch if on main, then pushes only that branch
+- (idea by coach) P4 sub: skill is the sanctioned path: hook blocks raw git push, but allows push through the skill, so the skill is the controlled gate
+- (idea by coach) P4 sub: skill runs pre-commit checks (tests, secret scan, dependency-manifest diff) and aborts with a reason if any fail
+- (idea by coach) P4 sub: skill ends by opening a PR with a risk-tier label and a handoff-style summary, linking guardrail rules to review
+- (direction by user) Want skills that simulate useful behavior of a workflow tool (BMAD) for when BMAD isn't in use
+- (idea by user) P4 cell: Confluence MCP skill that updates a service's description
+- (idea by user) P4 cell: Jira skill listing all tasks mentioned in commits since a given commit hash
+- (idea by user) P4 cell: same Jira skill but defaulting to HEAD when no hash given
+- (insight by coach) Jira skill 3 is a parameter default of skill 2, not a separate skill; note 'since HEAD' is an empty range, needs clarifying (HEAD's own commit? last tag? last release?)
+- (idea by coach) P4 sub: Confluence updates are external writes: draft the new description as a diff for human approval before publishing; allowed only for repo-declared pages
+- (idea by coach) P4 sub: chain Jira task list into release notes and Confluence service page update
+- (idea by coach) P4 sub: Jira/Confluence MCP credentials scoped read-only by default; write scope only for the Confluence skill and only on the designated pages
+- (decision by user) Correction of Jira skill (cells 2+3): one skill listing Jira tasks mentioned in commits between two hashes; if only one hash given, range is hash..HEAD. Supersedes the 'since HEAD' wording
+- (idea by coach) P4 sub: Jira skill range is hash..HEAD, so the argument order is (older, newer=HEAD default); validate that the older hash is an ancestor and fail with a clear message otherwise
+- (idea by coach) P4 sub: Jira skill de-duplicates ticket keys mentioned across commits and flags commits with no key
+- (technique) started expanding Petal 7 (PR review automation)
+- (idea by coach) P7 seed: reviewer agent auto-approves only lowest risk tier
+- (idea by user) P7 cell: pre-human reviewer agent that spots common pitfalls first, so human review rounds are minimal
+- (idea by coach) P7 sub: pitfall checklist is a living file the team feeds: every pitfall a human catches in review gets added, so agent reviewer gets smarter and humans see fewer repeats
+- (idea by coach) P7 sub: reviewer's job is to hand the human a clean PR plus a short summary of what it checked and what it could not judge
+- (idea by coach) P7 sub: reviewer tracks human-found issues it missed (misses) as a metric to tune its checklist
+- (idea by coach) P7 sub: author agent self-fixes reviewer findings in a bounded loop (e.g. max 2 rounds) before a human is requested
+- (insight by user) The human-vs-agent approval line is resolved by risk tiers
+- (idea by coach) P7 sub: tier table defines per tier who may approve: T-low agent auto-approve; T-mid agent review plus one human; T-high agent review plus human sign-off, agent never approves
+- (idea by coach) P7 sub: tier is computed from the diff (paths touched, DB/migration/auth/dependency changes), highest touched tier wins, so an agent cannot under-tier a PR by splitting or labeling
+- (idea by coach) P7 sub: tier assignment itself is protected: the tier map lives in a protected file only humans edit
+- (decision by user) Adopt a tier map: repo-level default tier (e.g. frontend generally low), with path-level and file-level overrides in mixed repos
+- (idea by coach) P7 sub: tier map resolution order: file rule > path rule > repo default; the most specific rule wins, except any matching higher tier overrides lower when a PR touches several (highest wins)
+- (idea by coach) P7 sub: tier map format similar to CODEOWNERS (glob patterns to tier), so it is familiar and diffable; could literally reuse CODEOWNERS for the human approver per tier
+- (idea by coach) P7 sub: one map consumed by everything: hooks (protected paths), review skill (approval rules), commit skill (PR label), router (model choice), so tiers are defined once
+- (idea by coach) P7 sub: unmapped paths default to a high tier (fail closed), so new files are cautious until a human classifies them
+- (idea by coach) P7 sub: cross-repo contract (API signature) files get their own tier since a change breaks both frontend and backend
+- (decision by user) Next: expand Petal 5 (automated testing)
+- (direction by coach) Petal 5 grid: user generates cells; coach seeds one
+- (idea by coach) P5 seed: property-based tests for ledger invariants, e.g. total money in equals total money out, balances never go negative, across random sequences of transactions
+- (idea by user) P5 cell: two-agent TDD, one agent writes tests, another implements behavior; introduced experimentally as an opt-in skill to measure token cost vs benefit
+- (idea by coach) P5 sub: experiment design: run same story both ways (single agent vs test-agent + implement-agent), record tokens, wall time, defects caught later, human review rounds
+- (idea by coach) P5 sub: test-writer sees only the spec/acceptance criteria, not the implementation, so tests cannot be shaped to the code
+- (idea by coach) P5 sub: implementer may not edit the tests (protected-paths hook), only make them pass; ties to test-tamper detector
+- (idea by coach) P5 sub: cost control: use TDD skill only for mid/high tier paths, with cheap model for test-writing on simple cases (tier map + router)
+- (idea by coach) P5 sub: baseline log of experiment results in a file becomes evidence for deciding when TDD pays off
+- (idea by user) P5 cell: non-TDD flow: same agent writes code and unit tests
+- (idea by user) P5 cell: integration tests required for mid-tier, written by a different agent
+- (idea by user) P5 cell: daily automated tests against services running on test environments, written by a different agent
+- (idea by coach) P5 sub: testing pyramid by tier: low = unit only; mid = unit + integration by separate agent; high = all layers plus invariants/property tests plus human-approved test plan
+- (idea by coach) P5 sub: tier map decides which test layers a PR must have; CI fails if required layer missing
+- (idea by coach) P5 sub: daily environment tests as a scheduled agent job: runs suite, triages failures (real bug / flaky / env issue), opens ticket or PR, never auto-fixes high tier
+- (idea by coach) P5 sub: separate authorship for integration and daily tests gives independent perspectives, not just reuse of the author's assumptions
+- (idea by coach) P5 sub: test environments use synthetic data only; daily tests may write to test DB only per repo policy file
+- (idea by coach) P5 sub: gap to resolve: high tier tests are not specified yet in user's model; mid-tier covered, low tier unit only (assumed)
+- (decision by user) High tier tests: all layers plus invariants/property tests plus human-approved test plan
+- (question by user) What is mutation testing?
+- (idea by coach) P5 sub: mutation testing as a quality gate on agent-written tests: tool (e.g. PIT for Java) mutates code, tests must fail; mutation score threshold by tier (e.g. mid 70%, high 85%)
+- (idea by coach) P5 sub: mutation testing is slow/token-free (no agent needed), run on changed files only or nightly; survived mutants fed back to author agent as targeted missing-test list
+- (idea by user) P5 cell: mutation testing accepted, run periodically (weekly) rather than per PR
+- (idea by coach) P5 sub: weekly scheduled mutation run produces a report of survived mutants per service, ranked by tier and by code criticality
+- (idea by coach) P5 sub: agent job turns top survived mutants into a PR adding missing tests, reviewed by human per tier; never edits production code
+- (idea by coach) P5 sub: track mutation score over time per service as a trend, alert when it drops
+- (idea by coach) P5 sub: weekly mutation + daily env tests + (future) weekly dependency scan share one scheduler pattern: scheduled agent job, triage, ticket or PR
+- (idea by user) P6 cell: agent reports vulnerabilities in existing code/dependencies and blocks adding new ones
+- (decision by user) Ready to converge
+- (decision by coach) Converge move 1: Affinity Clustering (7 clusters: enforcement, tier map/policy spine, skills toolkit, quality gates, scheduled jobs, cross-repo contract, observability); move 2 planned: MoSCoW for build scoping
+- (decision by user) Clusters A-G accepted as proposed
+- (decision by coach) MoSCoW proposal: Must = B tier map/policy + core of A enforcement; Should = D quality gates (pre-human reviewer, tiered tests) + C core skills (handoff, commit-push, review, new-service); Could = E scheduled jobs, rest of C (routing, lookup, Jira, Confluence), F cross-repo; Won't-this-time = G observability/cost and two-agent TDD experiment (pending user verdict)
+- (decision by user) MoSCoW accepted as proposed (Must: B + core A; Should: D + core C; Could: E, rest of C, F; Won't-this-time: G + two-agent TDD experiment)
+- (insight by user) All ideas are things to try eventually, some matter more (MoSCoW order captures that)
+- (insight by coach) Synthesis: (1) trust ramp is the unifying idea: tier map = static trust, advisory-first router, bounded fix loop, TDD experiment, mutation trend and reviewer misses = evidence to move work between tiers (humans approve moves); (2) context is a scarce resource: handoff, cheap lookup, model routing, pre-compaction note are one idea; (3) never let the actor grade itself: separate test authors, separate reviewer, server-side branch protection over hooks, protected tier map; (4) sanctioned-path pattern: commit/push, Jira, Confluence skills are controlled doors, hooks block everything else; (5) cross-repo contract-first is the capstone where tier map, handoff, contract tier and independent tests meet; (6) rejected capability map returns in non-clinical form as evidence-backed tier changes
+- (insight by coach) Chosen directions: Must = tier map + core enforcement; Should = quality gates + core skills; Could = scheduled jobs, rest of skills, cross-repo; Won't this time = observability/cost, TDD experiment

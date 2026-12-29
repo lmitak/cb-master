@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vault of Agents</title>
+<meta name="description" content="A keepsake of a brainstorming session: a banking system as a playground for agentic development.">
+<style>
+:root{
+  --bg:#f3eee1; --bg2:#eae3d0; --card:#fffaf0; --ink:#1b2231; --mute:#566074; --line:#cfc6ad;
+  --brass:#8a6a1f; --brass-soft:#e9dcb4; --steel:#2c3a52;
+  --low:#1f7a52; --low-bg:#dff1e6;
+  --mid:#9a6200; --mid-bg:#faebc8;
+  --high:#a82836; --high-bg:#f8dcdf;
+  --vault:#17202f; --vault-ink:#f1ead6; --vault-brass:#e0bd62;
+  --shadow:0 1px 0 rgba(0,0,0,.06),0 8px 24px -12px rgba(30,25,10,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d131d; --bg2:#131b29; --card:#172131; --ink:#ebe5d3; --mute:#9aa6bb; --line:#2c3a52;
+    --brass:#dcb85a; --brass-soft:#3a3320; --steel:#9db4d8;
+    --low:#5ccf97; --low-bg:#12332a;
+    --mid:#f0b94a; --mid-bg:#3a2d10;
+    --high:#ff7f8e; --high-bg:#401a22;
+    --vault:#070b12; --vault-ink:#f1ead6; --vault-brass:#e8c46e;
+    --shadow:0 1px 0 rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d131d; --bg2:#131b29; --card:#172131; --ink:#ebe5d3; --mute:#9aa6bb; --line:#2c3a52;
+  --brass:#dcb85a; --brass-soft:#3a3320; --steel:#9db4d8;
+  --low:#5ccf97; --low-bg:#12332a; --mid:#f0b94a; --mid-bg:#3a2d10; --high:#ff7f8e; --high-bg:#401a22;
+  --vault:#070b12; --vault-ink:#f1ead6; --vault-brass:#e8c46e;
+  --shadow:0 1px 0 rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--line) 35%,transparent) 31px 32px)}
+.mono,code,.tag,.stamp,nav,.kicker,.label{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--card);padding:8px 12px;z-index:9}
+.skip:focus{top:8px}
+
+/* top bar */
+header.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+nav{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+nav a{text-decoration:none;color:var(--mute);padding:4px 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--brass)}
+.filters{display:flex;gap:6px;align-items:center;font-size:12.5px}
+.filters button,.themebtn{font:inherit;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:5px 10px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--brass);color:var(--bg);border-color:var(--brass)}
+
+/* hero */
+.hero{background:var(--vault);color:var(--vault-ink);position:relative;overflow:hidden;border-bottom:6px double var(--vault-brass)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding-top:56px;padding-bottom:56px}
+.kicker{color:var(--vault-brass);letter-spacing:.2em;text-transform:uppercase;font-size:12.5px;margin:0 0 12px}
+h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.02;margin:0 0 16px;letter-spacing:-.01em}
+h1 em{color:var(--vault-brass);font-style:italic}
+.hero p.lede{font-size:1.1rem;max-width:34em;color:color-mix(in srgb,var(--vault-ink) 85%,transparent)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.meta span{border:1px solid color-mix(in srgb,var(--vault-brass) 55%,transparent);color:var(--vault-brass);padding:3px 10px;border-radius:3px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.door{width:100%;max-width:380px;justify-self:center}
+.door .wheel{transform-origin:200px 200px;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* sections */
+section{padding:64px 0 24px}
+.sec-head{display:flex;gap:16px;align-items:baseline;margin-bottom:8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sec-no{font-family:ui-monospace,Menlo,monospace;color:var(--brass);font-size:14px;letter-spacing:.1em}
+h2{font-size:clamp(1.6rem,3.5vw,2.3rem);margin:0;line-height:1.15}
+h3{font-size:1.15rem;margin:0 0 6px}
+.intro{color:var(--mute);max-width:46em;margin:10px 0 24px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 20px;font-family:ui-monospace,Menlo,monospace}
+.legend i{display:inline-block;width:26px;height:12px;vertical-align:middle;margin-right:6px}
+.legend .lu{border-left:4px solid var(--brass);background:var(--brass-soft)}
+.legend .lc{border-left:3px dashed var(--mute);background:transparent;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+
+/* user / coach marks */
+.u,.c{position:relative}
+.u{border-left:4px solid var(--brass);background:linear-gradient(90deg,var(--brass-soft),transparent 70%)}
+.c{border-left:3px dashed var(--mute);background:transparent}
+.u::before,.c::before{display:block;font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
+.u::before{content:"you";color:var(--brass)}
+.c::before{content:"coach";color:var(--mute)}
+body[data-show="user"] .c{opacity:.28}
+body[data-show="coach"] .u{opacity:.28}
+.u,.c{transition:opacity .25s}
+
+/* jtbd ledger */
+.ledger{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:4px;padding:8px 0}
+.ledger ol{list-style:none;margin:0;padding:0;counter-reset:job}
+.ledger li{counter-increment:job;display:grid;grid-template-columns:44px 1fr auto;gap:12px;padding:12px 16px 12px 12px;border-bottom:1px dashed var(--line);align-items:start}
+.ledger li:last-child{border-bottom:0}
+.ledger li .n{font-family:ui-monospace,Menlo,monospace;color:var(--mute);text-align:right;padding-top:2px}
+.ledger li .n::after{content:counter(job,decimal-leading-zero)}
+.ledger li p{margin:0}
+.ledger li::before{grid-column:1/-1;margin:0 0 -6px 56px}
+.stamp{display:inline-block;border:2px solid var(--high);color:var(--high);padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-4deg);border-radius:3px;white-space:nowrap}
+.stamp.ok{border-color:var(--low);color:var(--low)}
+.stamp.pri{border-color:var(--brass);color:var(--brass)}
+.rejected p{text-decoration:line-through;text-decoration-color:var(--high);color:var(--mute)}
+.pull{margin:22px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pri-card{background:var(--vault);color:var(--vault-ink);padding:16px;border-radius:4px;border-top:4px solid var(--vault-brass)}
+.pri-card b{font:700 2.4rem/1 Georgia,serif;color:var(--vault-brass);display:block}
+.pri-card span{font-size:14px}
+
+/* lotus */
+.lotus-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+svg{max-width:100%;height:auto}
+.petal{fill:var(--card);stroke:var(--steel);stroke-width:2}
+.petal.open{fill:var(--brass-soft);stroke:var(--brass);stroke-width:3}
+.petal-n{font:700 22px Georgia,serif;fill:var(--ink);text-anchor:middle}
+.petal-l{font:600 14px ui-monospace,Menlo,monospace;fill:var(--ink)}
+.lotus-core{fill:var(--vault);stroke:var(--vault-brass);stroke-width:3}
+.lotus-core-t{font:600 13px ui-monospace,Menlo,monospace;fill:var(--vault-ink);text-anchor:middle}
+.plain-petals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--card);border:1px solid var(--line);padding:10px 12px;border-radius:4px;font-size:15px;line-height:1.4}
+.mini b{font-family:ui-monospace,Menlo,monospace;color:var(--brass)}
+.expanded{margin-top:36px}
+.box-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;margin-top:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:10px 12px 10px 12px;font-size:14.5px;line-height:1.42;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--bg2) 70%,transparent)}
+.box.u,.box.c{padding-left:12px}
+.box strong{display:block;font-size:15px}
+.petal-title{display:flex;align-items:center;gap:12px;margin-top:40px}
+.petal-title .disc{width:44px;height:44px;border-radius:50%;background:var(--brass);color:var(--bg);display:grid;place-items:center;font:700 22px Georgia,serif;flex:none}
+.petal-title h3{margin:0;font-size:1.4rem}
+.petal-title p{margin:0;color:var(--mute);font-size:14px}
+.group-h{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:20px 0 0}
+.note{border:1px dashed var(--brass);background:var(--brass-soft);padding:10px 14px;border-radius:4px;font-size:14.5px;margin-top:14px}
+
+/* tier map */
+.tier-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.floor text{font-family:ui-monospace,Menlo,monospace}
+.z-low{fill:var(--low-bg);stroke:var(--low)}
+.z-mid{fill:var(--mid-bg);stroke:var(--mid)}
+.z-high{fill:var(--high-bg);stroke:var(--high)}
+.zt{font-size:13px;font-weight:700}
+.zs{font-size:12px;fill:var(--ink)}
+.tiers{display:grid;gap:10px}
+.tier{border:2px solid;border-radius:4px;padding:12px 14px;background:var(--card)}
+.tier h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px}
+.tier h3 span{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+.tier dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:14.5px}
+.tier dt{font:600 12px/1.9 ui-monospace,Menlo,monospace;color:var(--mute);text-transform:uppercase}
+.tier dd{margin:0}
+.tier.low{border-color:var(--low);background:linear-gradient(var(--low-bg),var(--card) 70%)} .tier.low h3{color:var(--low)}
+.tier.mid{border-color:var(--mid);background:linear-gradient(var(--mid-bg),var(--card) 70%)} .tier.mid h3{color:var(--mid)}
+.tier.high{border-color:var(--high);background:linear-gradient(var(--high-bg),var(--card) 70%)} .tier.high h3{color:var(--high)}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.rule{background:var(--card);border:1px solid var(--line);padding:12px 14px;border-radius:4px;font-size:15px}
+.rule b{display:block;font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-bottom:4px}
+pre{background:var(--vault);color:var(--vault-ink);padding:14px 16px;border-radius:4px;overflow:auto;font:13.5px/1.6 ui-monospace,Menlo,monospace;border-left:4px solid var(--vault-brass);margin:14px 0 0}
+pre .l{color:#7fe0ae}pre .m{color:#f3c76b}pre .h{color:#ff93a0}pre .d{color:#8795ad}
+.consumers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font:13px ui-monospace,Menlo,monospace}
+.consumers span{background:var(--vault);color:var(--vault-brass);padding:4px 10px;border-radius:3px}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:1fr;gap:18px}
+.pipe svg text{font-family:ui-monospace,Menlo,monospace}
+.pipe-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pipe-steps .box strong{color:var(--brass)}
+
+/* trust ramp */
+.ramp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px;align-items:center}
+.ramp .stair{fill:var(--card);stroke:var(--steel);stroke-width:2}
+.ramp-t{font:600 13px ui-monospace,Menlo,monospace;fill:var(--ink)}
+.ramp-s{font:12px ui-monospace,Menlo,monospace;fill:var(--mute)}
+.evidence{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.evidence li{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 12px;font-size:14.5px}
+
+/* converge */
+.clusters{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cl{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--steel);border-radius:4px;padding:12px 14px;position:relative}
+.cl .ltr{position:absolute;right:10px;top:4px;font:700 3rem/1 Georgia,serif;color:var(--line)}
+.cl h3{position:relative}
+.cl p{margin:0;font-size:14.5px;color:var(--mute);position:relative}
+.cl.B{border-top-color:var(--high)}
+.cl.A{border-top-color:var(--high)}
+.cl.C,.cl.D{border-top-color:var(--mid)}
+.cl.E,.cl.F{border-top-color:var(--low)}
+.cl.G{border-top-color:var(--mute)}
+.moscow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.col{border-radius:4px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.col h3{margin:0;padding:10px 12px;font:700 14px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.col.must h3{background:#a82836}.col.should h3{background:#9a6200}.col.could h3{background:#1f7a52}.col.wont h3{background:#566074}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .col h3{color:#0d131d}
+ :root:not([data-theme="light"]) .col.must h3{background:#ff7f8e}:root:not([data-theme="light"]) .col.should h3{background:#f0b94a}:root:not([data-theme="light"]) .col.could h3{background:#5ccf97}:root:not([data-theme="light"]) .col.wont h3{background:#9aa6bb}}
+:root[data-theme="dark"] .col h3{color:#0d131d}
+:root[data-theme="dark"] .col.must h3{background:#ff7f8e}:root[data-theme="dark"] .col.should h3{background:#f0b94a}:root[data-theme="dark"] .col.could h3{background:#5ccf97}:root[data-theme="dark"] .col.wont h3{background:#9aa6bb}
+.col ul{list-style:none;margin:0;padding:10px 12px;display:grid;gap:8px;font-size:14.5px}
+.col li b{font:700 12px ui-monospace,Menlo,monospace;color:var(--brass);margin-right:4px}
+.col.wont li{color:var(--mute)}
+
+/* synthesis */
+.climax{background:var(--vault);color:var(--vault-ink);margin-top:64px;padding:72px 0 80px;border-top:6px double var(--vault-brass);position:relative;overflow:hidden}
+.climax h2{color:var(--vault-ink)}
+.climax .sec-head{border-color:var(--vault-brass)}
+.climax .intro{color:#b9c2d3}
+.climax .kicker{margin-top:0}
+.glow{position:absolute;inset:auto 0 0 0;height:60%;background:radial-gradient(ellipse at 50% 100%,rgba(224,189,98,.28),transparent 65%);pointer-events:none}
+.insights{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;position:relative;counter-reset:ins}
+.ins{background:rgba(255,255,255,.05);border:1px solid rgba(224,189,98,.4);border-radius:6px;padding:20px 20px 18px 70px;position:relative;counter-increment:ins}
+.ins::before{content:counter(ins);position:absolute;left:16px;top:12px;font:700 3rem/1 Georgia,serif;color:var(--vault-brass)}
+.ins h3{color:var(--vault-brass);font-size:1.2rem}
+.ins p{margin:0;font-size:15.5px;color:#ddd6c2}
+.ins.cap{grid-column:1/-1;background:rgba(224,189,98,.1);border-color:var(--vault-brass)}
+.ins.cap h3{font-size:1.4rem}
+.verdict{margin-top:36px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative}
+.verdict div{border-top:4px solid var(--vault-brass);padding:10px 0 0;font-size:14.5px;color:#ddd6c2}
+.verdict b{display:block;font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--vault-brass)}
+.close{margin-top:40px;font-style:italic;font-size:1.25rem;max-width:36em;position:relative;color:var(--vault-ink)}
+footer{padding:28px 0 48px;color:var(--mute);font:13px ui-monospace,Menlo,monospace}
+
+@media (max-width:820px){
+  .hero .wrap,.lotus-grid,.tier-grid,.ramp{grid-template-columns:1fr}
+  .pull,.rules,.pipe-steps,.insights,.verdict{grid-template-columns:1fr}
+  .moscow{grid-template-columns:1fr 1fr}
+  .ledger li{grid-template-columns:32px 1fr}
+  .ledger li .stamp{grid-column:2;justify-self:start}
+  .door{max-width:260px}
+}
+@media (max-width:520px){.moscow,.plain-petals{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.door .wheel{animation:none}html{scroll-behavior:auto}.u,.c{transition:none}}
+</style>
+</head>
+<body data-show="all">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <nav aria-label="Sections">
+      <a href="#job">Job</a><a href="#lotus">Lotus</a><a href="#tiers">Tiers</a><a href="#pipeline">Pipeline</a><a href="#ramp">Trust ramp</a><a href="#converge">Converge</a><a href="#synthesis">Synthesis</a>
+    </nav>
+    <div class="filters" role="group" aria-label="Highlight whose ideas">
+      <button type="button" data-f="all" aria-pressed="true">all</button>
+      <button type="button" data-f="user" aria-pressed="false">yours</button>
+      <button type="button" data-f="coach" aria-pressed="false">coach's</button>
+      <button type="button" class="themebtn" id="theme" aria-label="Toggle light or dark theme">theme</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Brainstorm keepsake &middot; 18 December 2026</p>
+      <h1>The Vault <em>of Agents</em></h1>
+      <p class="lede">A banking system, built not for banking but for learning: enough services, and enough stakes, to find out where agents can be trusted, where they must be fenced, and how to teach them new tricks.</p>
+      <div class="meta"><span>Creative Partner mode</span><span>Job to Be Done</span><span>Lotus Blossom</span><span>Affinity + MoSCoW</span></div>
+    </div>
+    <svg class="door" viewBox="0 0 400 400" role="img" aria-label="A bank vault door with an eight-spoke wheel, echoing the eight petals of the lotus">
+      <circle cx="200" cy="200" r="190" fill="#222d40" stroke="#e0bd62" stroke-width="6"/>
+      <circle cx="200" cy="200" r="168" fill="none" stroke="#e0bd62" stroke-width="1.5" stroke-dasharray="3 9"/>
+      <g fill="#e0bd62">
+        <circle cx="200" cy="34" r="6"/><circle cx="317" cy="83" r="6"/><circle cx="366" cy="200" r="6"/><circle cx="317" cy="317" r="6"/>
+        <circle cx="200" cy="366" r="6"/><circle cx="83" cy="317" r="6"/><circle cx="34" cy="200" r="6"/><circle cx="83" cy="83" r="6"/>
+      </g>
+      <circle cx="200" cy="200" r="120" fill="#17202f" stroke="#e0bd62" stroke-width="3"/>
+      <g class="wheel" stroke="#e0bd62" stroke-width="9" stroke-linecap="round" fill="none">
+        <line x1="200" y1="90" x2="200" y2="310"/><line x1="90" y1="200" x2="310" y2="200"/>
+        <line x1="122" y1="122" x2="278" y2="278"/><line x1="278" y1="122" x2="122" y2="278"/>
+        <circle cx="200" cy="200" r="86" stroke-width="5"/>
+        <circle cx="200" cy="90" r="11" fill="#17202f"/><circle cx="200" cy="310" r="11" fill="#17202f"/><circle cx="90" cy="200" r="11" fill="#17202f"/><circle cx="310" cy="200" r="11" fill="#17202f"/>
+      </g>
+      <circle cx="200" cy="200" r="30" fill="#e0bd62"/>
+      <rect x="194" y="188" width="12" height="26" rx="3" fill="#17202f"/>
+    </svg>
+  </div>
+</div>
+
+<main id="main" class="wrap">
+
+<p class="legend" style="margin-top:28px">
+  <span><i class="lu"></i>your idea (solid brass edge)</span>
+  <span><i class="lc"></i>coach idea (dashed grey edge)</span>
+  <span>Use the buttons above to dim one voice.</span>
+</p>
+
+<!-- JOB TO BE DONE -->
+<section id="job" aria-labelledby="h-job">
+  <div class="sec-head"><span class="sec-no">01</span><h2 id="h-job">Job to Be Done: the ledger of jobs</h2></div>
+  <p class="intro">Before any design: what is this playground hired to do? Each entry below was booked into the ledger, in order. One was struck out.</p>
+  <div class="ledger">
+    <ol>
+      <li class="u"><span class="n"></span><p>Gain a better, experience-based understanding of what agents can and cannot do.</p><span></span></li>
+      <li class="c rejected"><span class="n"></span><p>Treat the project as a capability map: log every task as agent-succeeded, needed-human or failed.</p><span class="stamp">too clinical</span></li>
+      <li class="u"><span class="n"></span><p>Learn what limits and guardrails to set, and where, so agents do not do unwanted things.</p><span class="stamp pri">priority 1</span></li>
+      <li class="u"><span class="n"></span><p>Learn the ways agents can be utilized.</p><span></span></li>
+      <li class="u"><span class="n"></span><p>Learn to create skills, modes and unknown agentic building blocks.</p><span class="stamp pri">priority 3</span></li>
+      <li class="u"><span class="n"></span><p>Automate testing, dependency scanning and PR reviews with agents.</p><span class="stamp pri">priority 4</span></li>
+      <li class="u"><span class="n"></span><p>Make agents work cross-repository (frontend and backend): one agent aware of both repos, or one agent per repo.</p><span></span></li>
+      <li class="u"><span class="n"></span><p>Contract-first development: define an API signature, then two agent instances build backend and frontend separately against it.</p><span></span></li>
+      <li class="c"><span class="n"></span><p>Risk tiers per repo or service set agent autonomy: the ledger is propose-only and never merged by an agent; reporting and marketing may self-merge when tests pass.</p><span class="stamp ok">liked</span></li>
+    </ol>
+  </div>
+  <div class="pull" aria-label="Top priorities">
+    <div class="pri-card"><b>1</b><span>Guardrails: limits and where to put them</span></div>
+    <div class="pri-card"><b>3</b><span>Building skills and modes</span></div>
+    <div class="pri-card"><b>4</b><span>Automated testing, dependency scanning, PR review</span></div>
+  </div>
+</section>
+
+<!-- LOTUS -->
+<section id="lotus" aria-labelledby="h-lotus">
+  <div class="sec-head"><span class="sec-no">02</span><h2 id="h-lotus">Lotus Blossom: eight petals around the vault</h2></div>
+  <p class="intro">The center: <strong>agent guardrails, skills and automated quality gates in a banking system</strong>. You asked the coach to supply the petals; you approved all eight, then chose four to unfold: hooks, skills, testing and PR review. Petals in brass are the unfolded ones.</p>
+
+  <div class="lotus-grid">
+    <svg viewBox="-60 0 700 560" role="img" aria-labelledby="lt ld" style="max-width:560px;justify-self:center">
+      <title id="lt">Lotus Blossom diagram</title>
+      <desc id="ld">Eight petals around a central theme. Petals 3 hooks, 4 skills, 5 automated testing and 7 PR review are expanded; petals 1, 2, 6 and 8 are not.</desc>
+      <g>
+        <ellipse class="petal" cx="280" cy="160" rx="36" ry="64"/>
+        <ellipse class="petal" cx="364.8" cy="195.2" rx="36" ry="64" transform="rotate(45 364.8 195.2)"/>
+        <ellipse class="petal open" cx="400" cy="280" rx="36" ry="64" transform="rotate(90 400 280)"/>
+        <ellipse class="petal open" cx="364.8" cy="364.8" rx="36" ry="64" transform="rotate(135 364.8 364.8)"/>
+        <ellipse class="petal open" cx="280" cy="400" rx="36" ry="64" transform="rotate(180 280 400)"/>
+        <ellipse class="petal" cx="195.2" cy="364.8" rx="36" ry="64" transform="rotate(225 195.2 364.8)"/>
+        <ellipse class="petal open" cx="160" cy="280" rx="36" ry="64" transform="rotate(270 160 280)"/>
+        <ellipse class="petal" cx="195.2" cy="195.2" rx="36" ry="64" transform="rotate(315 195.2 195.2)"/>
+      </g>
+      
+      <g class="petal-n">
+        <text x="280" y="168">1</text><text x="364.8" y="203">2</text><text x="400" y="288">3</text><text x="364.8" y="373">4</text>
+        <text x="280" y="408">5</text><text x="195.2" y="373">6</text><text x="160" y="288">7</text><text x="195.2" y="203">8</text>
+      </g>
+      <circle class="lotus-core" cx="280" cy="280" r="56"/>
+      <text class="lotus-core-t" x="280" y="270">guardrails</text><text class="lotus-core-t" x="280" y="287">skills</text><text class="lotus-core-t" x="280" y="304">quality gates</text>
+      <g class="petal-l">
+        <text x="280" y="78" text-anchor="middle">Never without human</text>
+        <text x="428" y="132">Permission bounds</text>
+        <text x="488" y="284">Hooks &amp; checks</text>
+        <text x="428" y="428">Skills &amp; modes</text>
+        <text x="280" y="500" text-anchor="middle">Automated testing</text>
+        <text x="132" y="428" text-anchor="end">Dep. &amp; security</text>
+        <text x="72" y="284" text-anchor="end">PR review</text>
+        <text x="132" y="132" text-anchor="end">Observability</text>
+      </g>
+    </svg>
+    <div>
+      <h3>The four petals left closed</h3>
+      <div class="plain-petals">
+        <div class="mini c"><b>1</b> Never-without-human: moving money, prod DB writes, ledger migrations, auth changes, editing CI or guardrail config itself.</div>
+        <div class="mini c"><b>2</b> Permission boundaries: path write-allowlists, deny rules, sandboxes, scoped credentials, no prod secrets.</div>
+        <div class="mini c"><b>6</b> Dependency and security scanning: a scheduled agent triages CVE alerts, proposes bumps, runs tests, opens PRs by tier.</div>
+        <div class="mini c"><b>8</b> Observability and audit: log every action, replay sessions, alert on out-of-policy attempts, budget limits.</div>
+      </div>
+      <div class="mini u" style="margin-top:10px"><b>6, your cell</b> An agent that reports vulnerabilities in existing code and dependencies, and blocks adding new ones.</div>
+      
+    </div>
+  </div>
+
+  <!-- Petal 3 -->
+  <div class="expanded">
+    <div class="petal-title"><span class="disc" aria-hidden="true">3</span><div><h3>Petal 3: Hooks and deterministic checks</h3><p>Rules a model cannot talk its way past.</p></div></div>
+    <p class="group-h">Protect paths and finishing</p>
+    <div class="box-wall">
+      <div class="box c"><strong>Protected-paths hook</strong>Blocks edits to ledger core, migrations, CI and guardrail config.</div>
+      <div class="box c"><strong>Pre-stop hook</strong>Agent cannot finish until tests and lint pass.</div>
+      <div class="box c"><strong>Test-tamper detector</strong>Flags deleted, skipped or weakened tests, and loosened assertions.</div>
+      <div class="box c"><strong>Secret-leak hook</strong>Blocks keys, tokens, real-looking PII or account numbers in code and logs.</div>
+    </div>
+    <p class="group-h">Context as a resource</p>
+    <div class="box-wall">
+      <div class="box u"><strong>Context-budget guard</strong>Stop or checkpoint the agent when its context fills up. Born from your question: can a hook react to context usage?</div>
+      <div class="box c"><strong>Pre-compaction handoff note</strong>Writes done / remaining / decisions so a fresh agent can resume. Exact hook support still to verify.</div>
+    </div>
+    <p class="group-h">Dependencies and supply chain</p>
+    <div class="box-wall">
+      <div class="box u"><strong>No automatic tool installs</strong>New test tooling or any dependency needs explicit permission.</div>
+      <div class="box c"><strong>Manifest guard</strong>Blocks edits to pom.xml, package.json, lockfiles and npm/brew/pip/mvn installs unless approved.</div>
+      <div class="box c"><strong>Approved-dependency allowlist</strong>Agent may propose additions via PR; only a human merges.</div>
+      <div class="box c"><strong>Typosquat check</strong>Unknown-package screening before any approved install.</div>
+    </div>
+    <p class="group-h">Git and database</p>
+    <div class="box-wall">
+      <div class="box u"><strong>Git rules</strong>No push to main, no force-push without a human, no deleting main.</div>
+      <div class="box c"><strong>Defense in depth</strong>Hook plus server-side branch protection: hooks can be bypassed, server rules cannot.</div>
+      <div class="box u"><strong>Database rules</strong>No truncation or row deletes; create/update denied unless the repo explicitly says otherwise.</div>
+      <div class="box c"><strong>Read-only credentials</strong>Write access only via a repo-declared allowlist per environment (e.g. test DB).</div>
+      <div class="box c"><strong>SQL inspector</strong>Parses TRUNCATE, DROP, DELETE or UPDATE without WHERE and blocks it, whatever tool ran it.</div>
+      <div class="box c"><strong>agent-policy file</strong>Repo-level policy declaring per-environment DB write permission, read by the hooks.</div>
+    </div>
+  </div>
+
+  <!-- Petal 4 -->
+  <div class="expanded">
+    <div class="petal-title"><span class="disc" aria-hidden="true">4</span><div><h3>Petal 4: Custom skills and modes</h3><p>You generated the cells; the coach deepened each. You also wanted skills that mimic useful BMAD behavior when BMAD is not in use.</p></div></div>
+    <div class="box-wall">
+      <div class="box u"><strong>Handoff skill</strong>Structured note for a fresh agent or human: done, remaining, decisions, constraints, open questions. Works at context limit, session end or cross-repo transfer.</div>
+      <div class="box c"><strong>Handoff as contract carrier</strong>Backend agent hands the frontend agent the API signature plus caveats.</div>
+      <div class="box u"><strong>Model routing</strong>Give an agent a task and it decides which model should solve it.</div>
+      <div class="box c"><strong>Router as triage</strong>Classifies by tier, complexity, ambiguity; small model for mechanical work, strongest for ledger and security; explains why. Advisory first, autonomous once checked against outcomes.</div>
+      <div class="box u"><strong>File-lookup skill</strong>A cheap agent reads a file and finds the prompted information.</div>
+      <div class="box c"><strong>Read-only investigator</strong>Returns only the answer plus file/line citations, keeping the big file out of main context; citations guard against cheap-model hallucination.</div>
+      <div class="box u"><strong>Code review by the strongest agent</strong>A high-cost reviewer.</div>
+      <div class="box c"><strong>Tiered review</strong>Cheap pre-screen, strong review for survivors and high tier; a different model and context from the author; reads the policy file; emits structured findings (severity, file:line, rationale).</div>
+      <div class="box u"><strong>Commit-and-push skill</strong>The sanctioned way to ship.</div>
+      <div class="box c"><strong>Controlled gate</strong>Enforces conventions, branches off main, runs tests, secret scan and manifest diff, aborts with a reason, opens a PR with a tier label and handoff-style summary.</div>
+      <div class="box u"><strong>Confluence MCP skill</strong>Updates a service's description.</div>
+      <div class="box c"><strong>Draft as diff</strong>External writes are shown as a diff for human approval, on repo-declared pages only; write scope only here.</div>
+      <div class="box u"><strong>Jira skill, corrected</strong>Lists tasks mentioned in commits between two hashes; with one hash, the range is hash..HEAD. (Your correction folded two cells into one.)</div>
+      <div class="box c"><strong>Jira details</strong>Validate the older hash is an ancestor; de-duplicate ticket keys; flag commits with no key.</div>
+      <div class="box c"><strong>Release-notes chain</strong>Jira task list feeds release notes and the Confluence service page.</div>
+    </div>
+  </div>
+
+  <!-- Petal 5 -->
+  <div class="expanded">
+    <div class="petal-title"><span class="disc" aria-hidden="true">5</span><div><h3>Petal 5: Automated testing</h3><p>Who writes the tests matters as much as which tests exist.</p></div></div>
+    <div class="box-wall">
+      <div class="box c"><strong>Property-based ledger tests</strong>Money in equals money out; balances never go negative; across random transaction sequences.</div>
+      <div class="box u"><strong>Two-agent TDD, opt-in</strong>One agent writes tests, another implements; an experiment to weigh token cost against benefit.</div>
+      <div class="box c"><strong>Experiment design</strong>Same story both ways; log tokens, wall time, later defects, human review rounds. Test-writer sees only the spec; implementer cannot edit tests.</div>
+      <div class="box u"><strong>Single-agent flow</strong>Same agent writes code and unit tests.</div>
+      <div class="box u"><strong>Integration tests for mid tier</strong>Written by a different agent.</div>
+      <div class="box u"><strong>Daily environment tests</strong>Against services on test environments, written by yet another agent.</div>
+      <div class="box c"><strong>Scheduled triage</strong>Suite run sorts failures into real bug, flaky or env issue; opens a ticket or PR; never auto-fixes high tier. Synthetic data only.</div>
+      <div class="box u"><strong>Mutation testing, weekly</strong>You asked what it is, then accepted it as a periodic run rather than per PR.</div>
+      <div class="box c"><strong>Mutants to missing tests</strong>PIT-style tool mutates code, tests must fail; thresholds by tier (e.g. mid 70%, high 85%); top survivors become a tests-only PR; score tracked as a trend.</div>
+    </div>
+    <p class="note"><strong>Decided by you:</strong> high-tier tests are all layers, plus invariants and property tests, plus a human-approved test plan. Low tier is unit tests only.</p>
+  </div>
+
+  <!-- Petal 7 -->
+  <div class="expanded">
+    <div class="petal-title"><span class="disc" aria-hidden="true">7</span><div><h3>Petal 7: PR review automation</h3><p>The petal where the tier map was born.</p></div></div>
+    <div class="box-wall">
+      <div class="box c"><strong>Seed</strong>Reviewer agent auto-approves only the lowest risk tier.</div>
+      <div class="box u"><strong>Pre-human reviewer</strong>Spots common pitfalls first so human review rounds stay minimal.</div>
+      <div class="box c"><strong>Living pitfall checklist</strong>Every pitfall a human catches is added; humans see fewer repeats.</div>
+      <div class="box c"><strong>Clean PR plus summary</strong>States what was checked and what could not be judged. Misses are tracked as a tuning metric.</div>
+      <div class="box c"><strong>Bounded fix loop</strong>Author self-fixes findings for at most two rounds before a human is asked.</div>
+      <div class="box u"><strong>Insight: tiers settle it</strong>The human-versus-agent approval line is resolved by risk tiers.</div>
+      <div class="box u"><strong>Decision: adopt a tier map</strong>Repo default tier (frontend generally low) with path and file overrides in mixed repos.</div>
+    </div>
+    <p class="note">The rest of the tier mechanics have their own chapter below.</p>
+  </div>
+</section>
+
+<!-- TIERS -->
+<section id="tiers" aria-labelledby="h-tiers">
+  <div class="sec-head"><span class="sec-no">03</span><h2 id="h-tiers">The Tier Map: a floor plan of trust</h2></div>
+  <p class="intro">Picture the bank as a building. The lobby is open to agents, the middle hall is supervised, and the inner vault is propose-only. Everything in the system reads the same floor plan. A path nobody has classified is treated as the vault until a human says otherwise.</p>
+  <div class="tier-grid">
+    <svg class="floor" viewBox="0 0 440 440" role="img" aria-labelledby="ft fd">
+      <title id="ft">Tier map as a concentric floor plan</title>
+      <desc id="fd">Three nested zones. Outer lobby is low tier: frontend, reporting, marketing. Middle hall is mid tier. Inner vault is high tier: ledger, migrations, auth, CI and guardrail config, the tier map itself, and the cross-repo API contract. Unmapped paths fall into the vault.</desc>
+      <rect class="z-low" x="8" y="8" width="424" height="424" rx="22" stroke-width="3"/>
+      <rect class="z-mid" x="62" y="76" width="316" height="300" rx="18" stroke-width="3"/>
+      <rect class="z-high" x="118" y="146" width="204" height="190" rx="14" stroke-width="3"/>
+      <text class="zt" x="26" y="34" fill="var(--low)">LOW  agent may approve</text>
+      <text class="zs" x="26" y="54">frontend (default), reporting, marketing</text>
+      <text class="zt" x="78" y="104" fill="var(--mid)">MID  agent review + 1 human</text>
+      <text class="zs" x="78" y="124">business services, integrations</text>
+      <text class="zt" x="134" y="174" fill="var(--high)">HIGH  human sign-off</text>
+      <text class="zs" x="134" y="198">ledger core</text>
+      <text class="zs" x="134" y="216">schema migrations</text>
+      <text class="zs" x="134" y="234">auth and permissions</text>
+      <text class="zs" x="134" y="252">CI + guardrail config</text>
+      <text class="zs" x="134" y="270">the tier map itself</text>
+      <text class="zs" x="134" y="288">cross-repo API contract</text>
+      <g transform="translate(220 318)"><circle r="11" fill="var(--high)"/><rect x="-3" y="-6" width="6" height="12" fill="var(--bg)" rx="1"/></g>
+      <text class="zs" x="236" y="323" font-weight="700">unmapped = here</text>
+      <path d="M 410 420 L 410 392" stroke="var(--high)" stroke-width="2"/>
+    </svg>
+    <div class="tiers">
+      <div class="tier low"><h3>Low <span>tier</span></h3><dl><dt>approve</dt><dd>Agent auto-approves</dd><dt>tests</dt><dd>Unit only</dd><dt>merge</dt><dd>Self-merge when tests pass</dd></dl></div>
+      <div class="tier mid"><h3>Mid <span>tier</span></h3><dl><dt>approve</dt><dd>Agent review plus one human</dd><dt>tests</dt><dd>Unit plus integration written by a different agent</dd><dt>mutation</dt><dd>e.g. 70% threshold (coach's example)</dd></dl></div>
+      <div class="tier high"><h3>High <span>tier</span></h3><dl><dt>approve</dt><dd>Agent review plus human sign-off; the agent never approves</dd><dt>tests</dt><dd>All layers, invariants and property tests, human-approved test plan</dd><dt>mutation</dt><dd>e.g. 85% (coach's example)</dd></dl></div>
+    </div>
+  </div>
+  <div class="rules">
+    <div class="rule c"><b>Resolution</b>File rule beats path rule beats repo default: the most specific wins.</div>
+    <div class="rule c"><b>Highest wins</b>If a PR touches several tiers, the highest one governs. Splitting or relabeling cannot under-tier a PR; tier is computed from the diff.</div>
+    <div class="rule c"><b>Fail closed</b>Unmapped paths default to high until a human classifies them. The map is a protected file only humans edit.</div>
+  </div>
+  <pre aria-label="Illustrative tier map sketch"><span class="d"># sketch only: CODEOWNERS-style globs to tier, diffable and familiar</span>
+<span class="l">frontend/**            low</span>
+<span class="m">services/payments/**   mid</span>
+<span class="h">services/ledger/**     high</span>
+<span class="h">**/db/migration/**    high</span>
+<span class="h">contracts/**           high   </span><span class="d"># breaks both frontend and backend</span>
+<span class="h">*                       high   </span><span class="d"># unmapped: fail closed</span></pre>
+  <div class="consumers" aria-label="Consumers of the tier map"><span>one map</span><span>hooks: protected paths</span><span>review skill: approval rules</span><span>commit skill: PR label</span><span>router: model choice</span><span>CI: required test layers</span></div>
+</section>
+
+<!-- PIPELINE -->
+<section id="pipeline" aria-labelledby="h-pipe">
+  <div class="sec-head"><span class="sec-no">04</span><h2 id="h-pipe">The Sanctioned Path: commit, review, handoff</h2></div>
+  <p class="intro">Raw <code>git push</code> hits a wall; the skill is the door. Three skills form the controlled corridor from an agent's change to a human's decision, and to the next agent's start.</p>
+  <div class="pipe">
+    <svg viewBox="0 0 960 300" role="img" aria-labelledby="pt pd">
+      <title id="pt">Pipeline from agent change through commit, review and handoff skills</title>
+      <desc id="pd">A raw git push is blocked by a hook. Through the commit skill the change passes pre-commit checks and opens a labeled PR, then the review skill pre-screens and reviews by tier, then a human approves by tier, and the handoff skill writes a note for the next agent.</desc>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--steel)"/></marker></defs>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="13">
+        <rect x="8" y="104" width="120" height="70" rx="6" fill="var(--card)" stroke="var(--steel)" stroke-width="2"/>
+        <text x="68" y="134" text-anchor="middle" fill="var(--ink)" font-weight="700">agent</text><text x="68" y="154" text-anchor="middle" fill="var(--mute)">has a change</text>
+
+        <!-- blocked route -->
+        <path d="M128 124 C 170 40, 250 40, 292 60" fill="none" stroke="var(--high)" stroke-width="2" stroke-dasharray="6 5"/>
+        <g transform="translate(212 38)"><rect x="-44" y="-14" width="88" height="26" rx="4" fill="var(--high-bg)" stroke="var(--high)" stroke-width="2"/><text x="0" y="4" text-anchor="middle" fill="var(--high)" font-weight="700">raw push</text></g>
+        <g stroke="var(--high)" stroke-width="5" stroke-linecap="round"><line x1="262" y1="48" x2="282" y2="68"/><line x1="282" y1="48" x2="262" y2="68"/></g>
+        <text x="212" y="82" text-anchor="middle" fill="var(--high)" font-size="12">blocked by hook</text>
+
+        <path d="M128 140 L 168 140" stroke="var(--steel)" stroke-width="2.5" marker-end="url(#ar)" fill="none"/>
+        <rect x="172" y="90" width="170" height="100" rx="6" fill="var(--mid-bg)" stroke="var(--mid)" stroke-width="3"/>
+        <text x="257" y="118" text-anchor="middle" fill="var(--mid)" font-weight="700">1 commit-and-push</text>
+        <text x="257" y="140" text-anchor="middle" fill="var(--ink)" font-size="12">tests, secret scan,</text><text x="257" y="156" text-anchor="middle" fill="var(--ink)" font-size="12">manifest diff</text><text x="257" y="174" text-anchor="middle" fill="var(--ink)" font-size="12">branch off main</text>
+
+        <path d="M342 140 L 392 140" stroke="var(--steel)" stroke-width="2.5" marker-end="url(#ar)" fill="none"/>
+        <text x="367" y="128" text-anchor="middle" fill="var(--mute)" font-size="11">PR + tier</text>
+        <rect x="396" y="90" width="170" height="100" rx="6" fill="var(--mid-bg)" stroke="var(--mid)" stroke-width="3"/>
+        <text x="481" y="118" text-anchor="middle" fill="var(--mid)" font-weight="700">2 review</text>
+        <text x="481" y="140" text-anchor="middle" fill="var(--ink)" font-size="12">cheap pre-screen,</text><text x="481" y="156" text-anchor="middle" fill="var(--ink)" font-size="12">strong review by tier,</text><text x="481" y="174" text-anchor="middle" fill="var(--ink)" font-size="12">structured findings</text>
+
+        <path d="M566 140 L 616 140" stroke="var(--steel)" stroke-width="2.5" marker-end="url(#ar)" fill="none"/>
+        <path d="M481 190 C 481 240, 440 250, 400 250" fill="none" stroke="var(--brass)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        <text x="500" y="240" fill="var(--brass)" font-size="12">fix loop, max 2 rounds</text>
+        <rect x="620" y="104" width="130" height="72" rx="40" fill="var(--high-bg)" stroke="var(--high)" stroke-width="3"/>
+        <text x="685" y="136" text-anchor="middle" fill="var(--high)" font-weight="700">human</text><text x="685" y="154" text-anchor="middle" fill="var(--ink)" font-size="12">approves by tier</text>
+
+        <path d="M750 140 L 800 140" stroke="var(--steel)" stroke-width="2.5" marker-end="url(#ar)" fill="none"/>
+        <rect x="804" y="90" width="148" height="100" rx="6" fill="var(--low-bg)" stroke="var(--low)" stroke-width="3"/>
+        <text x="878" y="118" text-anchor="middle" fill="var(--low)" font-weight="700">3 handoff</text>
+        <text x="878" y="140" text-anchor="middle" fill="var(--ink)" font-size="12">done, remaining,</text><text x="878" y="156" text-anchor="middle" fill="var(--ink)" font-size="12">decisions, constraints,</text><text x="878" y="174" text-anchor="middle" fill="var(--ink)" font-size="12">open questions</text>
+        <path d="M878 190 C 878 260, 100 280, 68 176" fill="none" stroke="var(--low)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        <text x="700" y="278" fill="var(--low)" font-size="12">fresh agent resumes</text>
+      </g>
+    </svg>
+    <div class="pipe-steps">
+      <div class="box c"><strong>Why a door, not a wall</strong>Hooks block the raw action but allow it through the skill, so the skill becomes the one place conventions are enforced. Jira and Confluence skills follow the same pattern.</div>
+      <div class="box c"><strong>Never self-graded</strong>The reviewer is a different model and context from the author, and server-side branch protection backs up the hooks.</div>
+      <div class="box c"><strong>Context stays scarce</strong>Handoff, cheap lookups and model routing are all about spending the main agent's context well.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST RAMP -->
+<section id="ramp" aria-labelledby="h-ramp">
+  <div class="sec-head"><span class="sec-no">05</span><h2 id="h-ramp">The Trust Ramp</h2></div>
+  <p class="intro">Tiers are not a verdict; they are a starting position. Several ideas share one shape: begin cautious, collect evidence, and let humans promote work up the ramp.</p>
+  <div class="ramp">
+    <svg viewBox="0 0 560 320" role="img" aria-labelledby="rt rd">
+      <title id="rt">Trust ramp staircase</title>
+      <desc id="rd">Four steps of rising autonomy: propose only, advisory, bounded loop, autonomous within tier. A human gate sits between each step.</desc>
+      <g>
+        <path class="stair" d="M10 300 H 150 V 230 H 10 Z" fill="var(--high-bg)" stroke="var(--high)"/>
+        <path class="stair" d="M150 300 H 290 V 170 H 150 Z" fill="var(--mid-bg)" stroke="var(--mid)"/>
+        <path class="stair" d="M290 300 H 430 V 110 H 290 Z" fill="var(--mid-bg)" stroke="var(--mid)"/>
+        <path class="stair" d="M430 300 H 550 V 50 H 430 Z" fill="var(--low-bg)" stroke="var(--low)"/>
+      </g>
+      <g>
+        <text class="ramp-t" x="20" y="256">propose only</text><text class="ramp-s" x="20" y="274">ledger today</text>
+        <text class="ramp-t" x="160" y="196">advisory</text><text class="ramp-s" x="160" y="214">router recommends,</text><text class="ramp-s" x="160" y="230">human confirms</text>
+        <text class="ramp-t" x="300" y="136">bounded loop</text><text class="ramp-s" x="300" y="154">2 fix rounds, then</text><text class="ramp-s" x="300" y="170">ask a human</text>
+        <text class="ramp-t" x="440" y="76">autonomous</text><text class="ramp-s" x="440" y="94">inside its tier</text>
+      </g>
+      <g fill="var(--brass)" stroke="var(--bg)" stroke-width="2">
+        <circle cx="150" cy="212" r="11"/><circle cx="290" cy="152" r="11"/><circle cx="430" cy="92" r="11"/>
+      </g>
+      <g fill="var(--bg)" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" text-anchor="middle"><text x="150" y="216">H</text><text x="290" y="156">H</text><text x="430" y="96">H</text></g>
+      <text x="300" y="30" class="ramp-s" text-anchor="middle">H = a human approves the move</text>
+    </svg>
+    <ul class="evidence">
+      <li class="c"><strong>Router</strong> advisory first, autonomous once its choices match outcomes.</li>
+      <li class="c"><strong>Reviewer misses</strong> the issues humans catch that it did not.</li>
+      <li class="c"><strong>Mutation trend</strong> score over time per service.</li>
+      <li class="c"><strong>TDD experiment</strong> tokens, defects and rounds, logged as evidence.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CONVERGE -->
+<section id="converge" aria-labelledby="h-conv">
+  <div class="sec-head"><span class="sec-no">06</span><h2 id="h-conv">Convergence: clusters and priorities</h2></div>
+  <p class="intro">You said you were ready to converge. The coach proposed seven clusters (A to G); you accepted them as proposed. Then MoSCoW, accepted as proposed too. Your framing: all of these are things to try eventually, and the order says which matter more.</p>
+  <h3>Affinity clusters</h3>
+  <div class="clusters">
+    <div class="cl A"><span class="ltr" aria-hidden="true">A</span><h3>Enforcement</h3><p>Hooks, protected paths, git and DB rules, secret and dependency guards.</p></div>
+    <div class="cl B"><span class="ltr" aria-hidden="true">B</span><h3>Tier map and policy spine</h3><p>The tier map, agent-policy file, resolution rules, fail-closed default.</p></div>
+    <div class="cl C"><span class="ltr" aria-hidden="true">C</span><h3>Skills toolkit</h3><p>Handoff, commit-push, review, new-service, routing, lookup, Jira, Confluence.</p></div>
+    <div class="cl D"><span class="ltr" aria-hidden="true">D</span><h3>Quality gates</h3><p>Pre-human reviewer, tiered tests, mutation thresholds.</p></div>
+    <div class="cl E"><span class="ltr" aria-hidden="true">E</span><h3>Scheduled jobs</h3><p>Daily env tests, weekly mutation, dependency scan: one scheduler pattern.</p></div>
+    <div class="cl F"><span class="ltr" aria-hidden="true">F</span><h3>Cross-repo contract</h3><p>Contract-first frontend and backend, with the contract in its own tier.</p></div>
+    <div class="cl G"><span class="ltr" aria-hidden="true">G</span><h3>Observability</h3><p>Action logs, replay, out-of-policy alerts, cost and budget limits.</p></div>
+  </div>
+  <h3 style="margin-top:28px">MoSCoW</h3>
+  <div class="moscow">
+    <div class="col must"><h3>Must</h3><ul><li><b>B</b>Tier map and policy</li><li><b>A</b>Core enforcement</li></ul></div>
+    <div class="col should"><h3>Should</h3><ul><li><b>D</b>Pre-human reviewer, tiered tests</li><li><b>C</b>Core skills: handoff, commit-push, review, new-service</li></ul></div>
+    <div class="col could"><h3>Could</h3><ul><li><b>E</b>Scheduled jobs</li><li><b>C</b>Rest of skills: routing, lookup, Jira, Confluence</li><li><b>F</b>Cross-repo</li></ul></div>
+    <div class="col wont"><h3>Won't this time</h3><ul><li><b>G</b>Observability and cost</li><li><b>--</b>Two-agent TDD experiment</li></ul></div>
+  </div>
+</section>
+
+</main>
+
+<!-- SYNTHESIS -->
+<div class="climax" id="synthesis">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap" style="position:relative">
+    <p class="kicker">Chapter 07 &middot; the vault opens</p>
+    <div class="sec-head"><h2>Synthesis: six ideas behind the ideas</h2></div>
+    <p class="intro">Look across the whole session and the pieces stop being a list. They are the same few moves, made again and again.</p>
+    <div class="insights">
+      <div class="ins"><h3>The trust ramp</h3><p>The tier map is static trust. Advisory-first routing, the bounded fix loop, the TDD experiment, the mutation trend and reviewer misses are all evidence for moving work between tiers, with humans approving every move.</p></div>
+      <div class="ins"><h3>Context is scarce</h3><p>Handoff, cheap lookup, model routing and the pre-compaction note are one idea: spend the main agent's attention only where it counts.</p></div>
+      <div class="ins"><h3>Never let the actor grade itself</h3><p>Separate test authors, a separate reviewer, server-side branch protection over hooks, and a tier map only humans can edit.</p></div>
+      <div class="ins"><h3>Sanctioned paths</h3><p>Commit-push, Jira and Confluence skills are controlled doors. Hooks block everything else.</p></div>
+      <div class="ins"><h3>The contract-first capstone</h3><p>Cross-repo work is where it all meets: the tier map, the handoff note, the contract's own tier and independently written tests.</p></div>
+      <div class="ins"><h3>The rejected map returns</h3><p>The capability map was too clinical. It comes back as something livelier: evidence-backed tier changes, a record of what agents earned.</p></div>
+      <div class="ins cap"><h3>Chosen directions</h3><p>Start with the floor plan and the locks. Then add the gates and the skills that walk the sanctioned path. Keep the rest within reach.</p></div>
+    </div>
+    <div class="verdict">
+      <div><b>Must</b>Tier map plus core enforcement</div>
+      <div><b>Should</b>Quality gates plus core skills</div>
+      <div><b>Could</b>Scheduled jobs, remaining skills, cross-repo</div>
+      <div><b>Won't this time</b>Observability and cost, TDD experiment</div>
+    </div>
+    <p class="close">A bank is a good place to learn this: every door has a lock, and every lock has a reason.</p>
+  </div>
+</div>
+
+<footer><div class="wrap">Session topic: banking system as a multi-service playground for agentic development &middot; mode: partner &middot; status: complete</div></footer>
+
+<script>
+(function(){
+  var body=document.body;
+  var btns=document.querySelectorAll('.filters button[data-f]');
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      body.setAttribute('data-show',b.getAttribute('data-f'));
+      btns.forEach(function(o){o.setAttribute('aria-pressed',String(o===b));});
+    });
+  });
+  var root=document.documentElement;
+  document.getElementById('theme').addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>

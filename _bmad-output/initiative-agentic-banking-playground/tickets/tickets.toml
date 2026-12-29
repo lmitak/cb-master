@@ -1,0 +1,63 @@
+# Epics of initiative-agentic-banking-playground. Table order is build order.
+[[epic]]
+id = 1
+slug = "epic-tier-map-and-policy"
+title = "Tier map and repo policy file"
+description = "The owner sees a tier map in the gateway repository classify a change and block an agent edit to a high-tier path."
+covers = ["CAP-1"]
+okrs = ["OKR-1"]
+
+[[epic]]
+id = 2
+slug = "epic-core-enforcement"
+title = "Core enforcement"
+description = "The owner sees each guard block its forbidden action in a demonstration run."
+covers = ["CAP-2"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "the tier map format and resolver" }]
+
+[[epic]]
+id = 3
+slug = "epic-core-agent-skills"
+title = "Core agent skills"
+description = "The owner uses a handoff skill, a commit-and-push skill, a code-review skill and a new-service scaffold, each working."
+covers = ["CAP-4"]
+okrs = ["OKR-1"]
+after = [{ epic = 2, needs = "the guards that make commit-and-push the only sanctioned path" }]
+
+[[epic]]
+id = 4
+slug = "epic-quality-gates"
+title = "Quality gates"
+description = "The owner sees a pull request stopped for a missing test layer and a reviewer report findings before any human looks."
+covers = ["CAP-3"]
+okrs = ["OKR-1"]
+after = [{ epic = 3, needs = "the review skill" }]
+
+[[epic]]
+id = 5
+slug = "epic-scheduled-agent-jobs"
+title = "Scheduled agent jobs"
+description = "The owner sees a scheduled agent run, triage a result and open a ticket or pull request."
+covers = ["CAP-5"]
+okrs = ["OKR-1"]
+after = [{ epic = 4, needs = "the tier-based test layers" }]
+
+[[epic]]
+id = 6
+slug = "epic-extended-skills"
+title = "Extended skills"
+description = "The owner sees each extended skill work, including calls to outside systems."
+covers = ["CAP-6"]
+okrs = ["OKR-1"]
+after = [{ epic = 3, needs = "the skill conventions and the sanctioned-path pattern" }]
+
+[[epic]]
+id = 7
+slug = "epic-cross-repo-contract-first"
+title = "Cross-repo contract-first"
+description = "The owner sees a backend agent and a frontend agent build against one contract and meet."
+covers = ["CAP-7"]
+okrs = ["OKR-1"]
+after = [{ epic = 3, needs = "the handoff skill that carries the contract" }]
+
