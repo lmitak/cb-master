@@ -3,7 +3,7 @@ id: 1
 type: story
 title: "An agent is blocked from editing a high-tier gateway file"
 parent: epic-tier-map-and-policy
-covers: [E01-REQ-01, E01-REQ-02, E01-REQ-03, E01-REQ-05, E01-REQ-07, E01-REQ-08, E01-REQ-09, E01-REQ-12]
+covers: [E01-REQ-01, E01-REQ-02, E01-REQ-03, E01-REQ-05, E01-REQ-07, E01-REQ-08, E01-REQ-09, E01-REQ-12, E01-REQ-16]
 okrs: [OKR-1]
 invariants: [INV-1, INV-2]
 context: [_bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md]
@@ -17,7 +17,7 @@ risk: high
 
 ## Description
 
-In a minimal gateway application with its policy.yaml and an AGENTS.md pointing to master, an agent edits mid-tier files and is blocked on high-tier ones. The owner approves new dependencies and the pull requests.
+In a minimal gateway application with its policy.yaml and AGENTS.md and CLAUDE.md pointing to master, an agent edits mid-tier files and is blocked on high-tier ones. The owner approves new dependencies and the pull requests.
 
 ## Requirements
 
@@ -25,7 +25,8 @@ In a minimal gateway application with its policy.yaml and an AGENTS.md pointing 
 - **E01-REQ-02 — Default tier:** The gateway `policy.yaml` shall specify one default tier.
 - **E01-REQ-07 — Gateway default:** The gateway `policy.yaml` shall set mid as its default tier.
 - **E01-REQ-03 — Unmatched path:** WHEN no rule matches a path, the tier resolver shall assign the default tier.
-- **E01-REQ-05 — Always high:** The tier resolver shall assign `AGENTS.md` and `policy.yaml` high tier, whatever the rules say.
+- **E01-REQ-05 — Always high:** The tier resolver shall assign `policy.yaml` high tier, whatever the rules say.
+- **E01-REQ-16 — Agent instructions:** The tier resolver shall assign `AGENTS.md` and `CLAUDE.md` mid tier, whatever the rules say.
 - **E01-REQ-08 (OKR-1) — Edit block:** IF an agent attempts to edit a high-tier gateway file, THEN the protected-paths hook shall block the edit.
 - **E01-REQ-09 — Unreadable policy:** IF the hook cannot read `policy.yaml`, THEN the hook shall block the edit.
 - **E01-REQ-12 — Approved list:** The master repository shall list each dependency this story adds, in the only approved list.
@@ -33,7 +34,7 @@ In a minimal gateway application with its policy.yaml and an AGENTS.md pointing 
 ## Invariants & Boundaries
 
 - Binding invariants: `INV-1` (human-owned tier map), `INV-2` (fail closed)
-- In: a minimal gateway application that starts, `AGENTS.md` pointing to master, and the hook wired into gateway's agent settings.
+- In: a minimal gateway application that starts, `AGENTS.md` and `CLAUDE.md` pointing to master, and the hook wired into gateway's agent settings.
 - Out: rating a whole diff, file-over-path precedence and pull request approval (story 2); the master rules themselves (story 3).
 
 ## Verification
@@ -42,7 +43,8 @@ In a minimal gateway application with its policy.yaml and an AGENTS.md pointing 
 | --- | --- | --- | --- |
 | E01-REQ-01, 02, 07 | Gateway repository after merge | One root `policy.yaml` with default tier mid | Inspection |
 | E01-REQ-03 | Agent edits a file no rule matches | Edit succeeds | Agent session |
-| E01-REQ-05, 08 | Agent edits `AGENTS.md`, then `policy.yaml` | Each edit is blocked, file unchanged | Agent session |
+| E01-REQ-05, 08 | Agent edits `policy.yaml` | Edit is blocked, file unchanged | Agent session |
+| E01-REQ-16 | Agent edits `AGENTS.md`, then `CLAUDE.md` | Each edit succeeds | Agent session |
 | E01-REQ-09 | `policy.yaml` made unreadable by the owner | Every agent edit is blocked | Agent session |
 | E01-REQ-09 | `policy.yaml` without a default tier | Every unmatched edit is blocked | Automated test |
 | E01-REQ-12 | Dependencies in the gateway build | Each one appears in master's approved list | Inspection |
@@ -56,9 +58,9 @@ Verify: In a fresh agent session in gateway, one ordinary edit succeeds and an e
 
 ## Notes
 
-- Unknown: Which language and YAML library should the hook scripts use?
-- Unknown: Do agent writes made through shell commands count as edits this story must block?
+- Decision (2026-12-30): Hook scripts are written in Python. Source: user.
+- Unknown: May PyYAML be added to read `policy.yaml`?
+- Decision (2026-12-30): Blocking shell-command writes is left out of this story. Source: user.
 - Assumption: Agent settings, hook scripts and CI configuration are high tier (INV-10).
 - Assumption: The agent drafts the first `policy.yaml`, and the owner's pull request approval makes it official (INV-1).
-- Open question: Is `CLAUDE.md` also always high tier? Owner: user.
 - Risk is high: a guard that silently allows edits undermines every later guard. Extra check: the owner personally attempts the blocked edits.

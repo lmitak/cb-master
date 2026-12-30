@@ -57,3 +57,4 @@ The owner sees each guard block its forbidden action in a demonstration run.
 
 - Assumption: The first story is a tracer: one git rule, enforced by a hook and by server-side branch protection.
 - Open question: Do Claude Code hooks expose context-usage signals? Unverified. Owner: Mary research or architect.
+- Open question: Must the guard also block shell-command writes to high-tier files, or is a reviewer agent's flag enough? Owner: user.
