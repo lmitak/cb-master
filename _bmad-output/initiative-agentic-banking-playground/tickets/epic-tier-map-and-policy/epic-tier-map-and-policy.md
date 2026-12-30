@@ -49,6 +49,7 @@ The owner sees a tier map in the gateway repository classify a change and block 
 - **E01-REQ-07 — Gateway default:** The gateway `policy.yaml` shall set mid as its default tier.
 - **E01-REQ-08 (OKR-1) — Edit block:** IF an agent attempts to edit a high-tier service path, THEN the protected-paths hook shall block the edit.
 - **E01-REQ-09 — Unreadable policy:** IF the hook cannot read `policy.yaml`, THEN the hook shall block the edit.
+- **E01-REQ-17 — Shell block:** IF an agent's shell command would change `policy.yaml`, THEN the protected-paths hook shall block the command.
 - **E01-REQ-10 — No agent approval:** IF an agent approves a high-tier change, THEN the system shall still require the owner's approval.
 - **E01-REQ-11 — Shared rules:** The master repository shall hold the rules for clean code and for tools and their use.
 - **E01-REQ-12 — Approved list:** The master repository shall hold the only list of approved tools and dependencies.
