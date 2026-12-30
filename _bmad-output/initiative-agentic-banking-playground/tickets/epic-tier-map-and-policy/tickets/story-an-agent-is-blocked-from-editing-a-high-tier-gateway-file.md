@@ -8,7 +8,7 @@ okrs: [OKR-1]
 invariants: [INV-1, INV-2]
 context: [_bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md]
 after: []
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -63,8 +63,9 @@ Verify: In a fresh agent session in gateway, one ordinary edit succeeds and an e
 - Decision (2026-12-30): Hook scripts are written in Python. Source: user.
 - Decision (2026-12-30): PyYAML is available and may be used. Source: user.
 - Decision (2026-12-30): Shell commands that change `policy.yaml` are blocked too. Source: user.
-- Assumption: The shell block covers direct commands (redirect, in-place edit, move, delete), not programs that write indirectly.
-- Assumption: Agent settings, hook scripts and CI configuration are high tier (INV-10).
-- Assumption: The agent drafts the first `policy.yaml`, and the owner's pull request approval makes it official (INV-1).
+- Decision (2026-12-30): The shell block covers direct commands (redirect, in-place edit, move, delete), not programs that write indirectly. Source: user approval of the story.
+- Decision (2026-12-30): Agent settings, hook scripts and CI configuration are high tier (INV-10). Source: user approval of the story.
+- Decision (2026-12-30): The agent drafts the first `policy.yaml`, and the owner's pull request approval makes it official (INV-1). Source: user approval of the story.
 - Risk is high: a guard that silently allows edits undermines every later guard. Extra check: the owner personally attempts the blocked edits.
 - Note: PyYAML 6.0.5 is installed for `/usr/local/bin/python3`, not for `/usr/bin/python3`.
+- Decision (2026-12-30): The Spring Boot basic web and test dependencies are permitted. Source: user.
