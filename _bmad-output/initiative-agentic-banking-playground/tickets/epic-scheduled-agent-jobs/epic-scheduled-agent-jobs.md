@@ -32,7 +32,7 @@ The owner sees a scheduled agent run, triage a result and open a ticket or pull 
 ## Invariants
 
 - **INV-5 — Independent grading:** The system shall not let the agent that authored a change review it or write its integration tests.
-- **INV-7 — No destructive data changes:** IF an agent attempts to truncate a table or delete rows, THEN the system shall block the statement.
+- **INV-7 — No destructive data changes:** IF an agent attempts to truncate a table or delete rows outside a throwaway test database, THEN the system shall block the statement.
 - **INV-8 — Database writes default-deny:** IF the repository does not permit row creation or update in an environment, THEN the system shall block agent writes there.
 
 ## Done when
