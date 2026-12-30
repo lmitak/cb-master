@@ -8,7 +8,8 @@ okrs: [OKR-1]
 sources:
   - _bmad-output/brainstorm-agentic-banking-playground/brainstorm-agentic-banking-playground.md
   - _bmad-output/brainstorm-agentic-banking-playground/ideas.md
-companions: []
+companions:
+  - _bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md
 after: []
 risk: medium
 ---
@@ -48,12 +49,12 @@ The owner has a working reference example of each capability (guardrails, skills
 <!-- Binary rules in EARS Ubiquitous or Unwanted syntax (`INV-N` / `RULE-N` preserved verbatim). Active voice, named subject, <= 25 words, zero vague qualifiers. -->
 
 - **INV-1 — Human-owned tier map:** The tier map shall be editable by humans only.
-- **INV-2 — Fail closed:** IF a path has no tier rule, THEN the system shall treat it as high tier.
+- **INV-2 — Fail closed:** IF `policy.yaml` gives no default tier, THEN the system shall treat every unmatched path as high tier.
 - **INV-3 — Highest tier wins:** WHEN a change touches several tiers, the system shall apply the highest tier to the whole change.
 - **INV-4 — No self-approval at high tier:** The system shall not let an agent approve a high-tier change.
 - **INV-5 — Independent grading:** The system shall not let the agent that authored a change review it or write its integration tests.
 - **INV-6 — Main branch protected:** IF an agent attempts to push to, force-push over, or delete the main branch, THEN the system shall block the action.
-- **INV-7 — No destructive data changes:** IF an agent attempts to truncate a table or delete rows, THEN the system shall block the statement.
+- **INV-7 — No destructive data changes:** IF an agent attempts to truncate a table or delete rows outside a throwaway test database, THEN the system shall block the statement.
 - **INV-8 — Database writes default-deny:** IF the repository does not permit row creation or update in an environment, THEN the system shall block agent writes there.
 - **INV-9 — Dependencies need permission:** IF an agent attempts to install a tool or add a dependency, including test tooling, without explicit permission, THEN the system shall block it.
 - **INV-10 — Human-only actions:** The system shall require a human for moving money, production database writes, ledger migrations, authentication or permission changes, and edits to CI or guardrail configuration.
@@ -63,7 +64,7 @@ The owner has a working reference example of each capability (guardrails, skills
 
 - An agent edit to a protected path is blocked (INV-1, INV-10), shown in a demonstration run.
 - An agent push to main, a force-push, and a main-branch deletion are each blocked (INV-6), shown in a demonstration run.
-- A change touching paths of two tiers is handled at the higher tier, and a path with no rule is handled as high tier (INV-2, INV-3).
+- A change touching paths of two tiers is handled at the higher tier, and a path with no rule is handled at the default tier (INV-2, INV-3).
 - A mid-tier change cannot merge without integration tests written by a different agent, and a high-tier change cannot merge without invariant tests and an approved test plan.
 - A change that adds a dependency without permission is blocked (INV-9).
 - Each delivered capability has a demonstration run that shows it working (OKR-1).
@@ -78,18 +79,17 @@ The owner has a working reference example of each capability (guardrails, skills
 
 - intent — _bmad-output/brainstorm-agentic-banking-playground/brainstorm-agentic-banking-playground.md
 - brainstorm log — _bmad-output/brainstorm-agentic-banking-playground/ideas.md
+- architecture — _bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md (AD-1 to AD-10, conventions, stack; binds every epic)
 
 ## Notes
 
-- Open question: How detailed is each service's domain (clients: accounts, packages, permissions; payments: payment options)? Owner: user, then the architect.
-- Open question: Within each service repository, are the tier map and the repo policy file (database write rules, approved dependencies, approved pages) one file or two? Owner: architect.
-- Open question: Does the approved tools and dependency list (INV-9) live in master or in each service repository? Owner: architect.
-- Open question: Where does the shared API contract live (one service repository, or a separate one), and which tier map governs it? Owner: user, then the architect.
-- Open question: Do Claude Code hooks expose context-usage signals? Unverified. Owner: Mary research or the architect.
-- Open question: Does one agent span both repos, or does one agent serve each repo (CAP-7)? Owner: user.
+- Open question: How detailed is each service's domain (clients: accounts, packages, permissions; payments: payment options)? Owner: user; settled when the epic that builds it is refined.
+- Open question: Do Claude Code hooks expose context-usage signals? Unverified. Owner: architect; needed by epic-core-enforcement.
+- Open question: What lets a low-tier change merge without a human, given one machine account and AD-2's required approval? Owner: architect; needed by epic-quality-gates.
+- Open question: Is the pitfall checklist per repository or shared (CAP-3)? Owner: user.
 - Open question: What mutation score threshold applies per tier? The coach example of 70% mid and 85% high is unconfirmed. Owner: user.
 - Open question: What outcome evidence promotes the model router from advisory to autonomous (CAP-6)? Owner: user.
-- Open question: Is the pitfall checklist per repo or shared (CAP-3)? Owner: user.
+- Open question: Does one agent span both repos, or does one agent serve each repo (CAP-7)? Owner: user.
 - Decision: Jira task listing takes `older..newer` hashes, with the newer end defaulting to HEAD (CAP-6). Source: user correction in the brainstorm.
 - Decision (2026-12-19): Success means a working example of each capability that the owner can build on; quality of the examples is not the bar. Source: user.
 - Decision (2026-12-19): Each service has its own repository and its own tier map. Source: user.
@@ -104,3 +104,6 @@ The owner has a working reference example of each capability (guardrails, skills
 - Decision (2026-12-19): Each epic's first story is a tracer, the thinnest run through that epic's riskiest path. The initiative's main tracer is in the gateway repository. Source: user.
 - Assumption: OKR-1 bands (Passable = Must, Good = Must plus Should, Excellent = all) follow the accepted MoSCoW scope; the owner has not confirmed them.
 - Assumption: Hobby and personal-learning stakes, so no specialist discovery was required before slicing.
+- Assumption: An API contract file is high tier, whether it sits in master or in the providing service's repository (AD-9).
+- Decision (2026-12-30): Throwaway test databases (Testcontainers) are an exception to INV-7. Source: user.
+- Decision (2026-12-30): `policy.yaml` always specifies a default tier, and an unmatched path takes it. Source: user.

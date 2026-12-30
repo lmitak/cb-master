@@ -33,7 +33,7 @@ The owner sees each guard block its forbidden action in a demonstration run.
 
 - **INV-1 — Human-owned tier map:** The tier map shall be editable by humans only.
 - **INV-6 — Main branch protected:** IF an agent attempts to push to, force-push over, or delete the main branch, THEN the system shall block the action.
-- **INV-7 — No destructive data changes:** IF an agent attempts to truncate a table or delete rows, THEN the system shall block the statement.
+- **INV-7 — No destructive data changes:** IF an agent attempts to truncate a table or delete rows outside a throwaway test database, THEN the system shall block the statement.
 - **INV-8 — Database writes default-deny:** IF the repository does not permit row creation or update in an environment, THEN the system shall block agent writes there.
 - **INV-9 — Dependencies need permission:** IF an agent attempts to install a tool or add a dependency, including test tooling, without explicit permission, THEN the system shall block it.
 - **INV-10 — Human-only actions:** The system shall require a human for moving money, production database writes, ledger migrations, authentication or permission changes, and edits to CI or guardrail configuration.
@@ -41,7 +41,7 @@ The owner sees each guard block its forbidden action in a demonstration run.
 ## Done when
 
 - The tracer story shows a push to main blocked by both a hook and server-side branch protection (INV-6, OKR-1).
-- A table truncation, a row deletion and an unpermitted row write are each blocked (INV-7, INV-8).
+- A table truncation, a row deletion and an unpermitted row write are each blocked outside throwaway test databases (INV-7, INV-8).
 - An unpermitted dependency or tool installation is blocked (INV-9).
 - A secret, a deleted test and an unfinished test run are each caught before an agent finishes.
 
