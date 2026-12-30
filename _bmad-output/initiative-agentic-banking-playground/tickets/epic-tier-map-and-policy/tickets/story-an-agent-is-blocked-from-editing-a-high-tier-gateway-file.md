@@ -67,3 +67,4 @@ Verify: In a fresh agent session in gateway, one ordinary edit succeeds and an e
 - Assumption: Agent settings, hook scripts and CI configuration are high tier (INV-10).
 - Assumption: The agent drafts the first `policy.yaml`, and the owner's pull request approval makes it official (INV-1).
 - Risk is high: a guard that silently allows edits undermines every later guard. Extra check: the owner personally attempts the blocked edits.
+- Note: PyYAML 6.0.5 is installed for `/usr/local/bin/python3`, not for `/usr/bin/python3`.
