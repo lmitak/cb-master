@@ -1,0 +1,50 @@
+# Stories of epic-tier-map-and-policy. Table order is build order.
+[[entry]]
+id = 1
+type = "story"
+title = "An agent is blocked from editing a high-tier gateway file"
+description = "In a minimal gateway application with its policy.yaml and an AGENTS.md pointing to master, an agent edits mid-tier files and is blocked on high-tier ones. The owner approves new dependencies and the pull requests."
+verify = "In gateway, an agent edit to an unmatched file succeeds; edits to policy.yaml and AGENTS.md are blocked; with policy.yaml unreadable every edit is blocked."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-05", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-12"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+references = ["architecture — _bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md (AD-1, AD-5, AD-6, AD-10)"]
+context = ["_bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md"]
+unknown = "Which language and YAML library should the hook scripts use?"
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A change takes its highest tier and a high change needs the owner"
+description = "The resolver rates a whole change from its diff, applying file rules over path rules, and an agent's approval cannot clear a high-tier change. The owner approves the pull request."
+verify = "A diff with a mid file and a high file rates high; a file rule overrides a path rule; a high-tier pull request with only an agent approval cannot merge."
+covers = ["E01-REQ-04", "E01-REQ-06", "E01-REQ-10"]
+okrs = ["OKR-1"]
+invariants = ["INV-3", "INV-4"]
+references = ["architecture — _bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md (AD-2, AD-3, AD-6)"]
+context = ["_bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md"]
+unknown = "How does a high-tier change written by the owner get merged, if an agent's approval does not count?"
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "An agent follows the master rules before developing"
+description = "Master holds the shared rules, repository registry and only copy of the planning files, and an agent starting in gateway follows those rules. The owner approves the pull request."
+verify = "A fresh agent session in gateway states and applies a master rule; master lists the repositories; planning files exist only in master; a direct push to master main is refused."
+covers = ["E01-REQ-11", "E01-REQ-13", "E01-REQ-14", "E01-REQ-15"]
+okrs = ["OKR-1"]
+invariants = ["INV-11"]
+references = ["architecture — _bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md (AD-1, AD-4, conventions)"]
+context = ["_bmad-output/initiative-agentic-banking-playground/arch-spine-agentic-banking-playground/arch-spine-agentic-banking-playground.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true

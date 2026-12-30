@@ -46,7 +46,7 @@ The owner sees a tier map in the gateway repository classify a change and block 
 - **E01-REQ-05 — Always high:** The tier resolver shall assign `AGENTS.md` and `policy.yaml` high tier, whatever the rules say.
 - **E01-REQ-06 — Change tier:** WHEN given a diff, the tier resolver shall return the highest tier among the changed files.
 - **E01-REQ-07 — Gateway default:** The gateway `policy.yaml` shall set mid as its default tier.
-- **E01-REQ-08 — Edit block:** IF an agent attempts to edit a high-tier service path, THEN the protected-paths hook shall block the edit.
+- **E01-REQ-08 (OKR-1) — Edit block:** IF an agent attempts to edit a high-tier service path, THEN the protected-paths hook shall block the edit.
 - **E01-REQ-09 — Unreadable policy:** IF the hook cannot read `policy.yaml`, THEN the hook shall block the edit.
 - **E01-REQ-10 — No agent approval:** IF an agent approves a high-tier change, THEN the system shall still require the owner's approval.
 - **E01-REQ-11 — Shared rules:** The master repository shall hold the rules for clean code and for tools and their use.
@@ -90,3 +90,4 @@ The owner sees a tier map in the gateway repository classify a change and block 
 - Decision (2026-12-30): The tier map and repo policy are a single file, `policy.yaml` at the repository root (AD-6). Source: user.
 - Decision (2026-12-30): The gateway repository, Java and Maven are set up. Source: user.
 - Open question: Is `CLAUDE.md` also always high tier, since it points agents to the master rules? Owner: user; settled with the first story.
+- Decision (2026-12-30): Three stories; 2 and 3 wait on 1 and can run in parallel. Only story 1 is written in full now. Source: user.
